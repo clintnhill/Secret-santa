@@ -3,79 +3,262 @@
 <head>
 <meta charset="utf-8">
 <meta name="viewport" content="width=device-width, initial-scale=1">
-<title>Secret Santa</title>
+<title>🎅 Secret Santa 🎄</title>
+<link rel="icon" href="data:image/svg+xml,<svg xmlns=%27http://www.w3.org/2000/svg%27 viewBox=%270 0 100 100%27><text y=%27.9em%27 font-size=%2790%27>🎅</text></svg>">
 <style>
-  :root { --red:#b3262e; --green:#1f5d3a; --bg:#fbf6ee; --ink:#2a2420; }
+  :root { --red:#c41e3a; --dark-red:#8b1224; --green:#146b3a; --gold:#f7c948; --snow:#fffdf7; }
   * { box-sizing: border-box; }
-  body { margin:0; font-family: system-ui, -apple-system, Segoe UI, Roboto, sans-serif; background:var(--bg); color:var(--ink); }
-  header { background:var(--red); color:#fff; padding:28px 20px; text-align:center; }
-  header h1 { margin:0 0 6px; font-size:28px; }
-  header p { margin:0; opacity:.92; }
-  main { max-width:560px; margin:0 auto; padding:20px; }
-  label { display:block; font-weight:600; margin:18px 0 6px; }
-  small { display:block; font-weight:400; color:#6b625a; margin-top:2px; }
-  input, textarea { width:100%; padding:12px; font:inherit; border:1px solid #cfc5b8; border-radius:8px; background:#fff; }
+  body {
+    margin:0; min-height:100vh; color:#2b1a1a;
+    font-family: "Trebuchet MS", "Segoe UI", system-ui, sans-serif;
+    background:
+      radial-gradient(circle at 20% 10%, rgba(255,255,255,.18) 0 2px, transparent 3px) 0 0/60px 60px,
+      radial-gradient(circle at 70% 60%, rgba(255,255,255,.14) 0 2px, transparent 3px) 0 0/90px 90px,
+      linear-gradient(180deg, var(--dark-red) 0%, var(--red) 260px, #0f4d2a 260px, var(--green) 100%);
+    background-attachment: fixed;
+    overflow-x:hidden;
+  }
+
+  /* Blinking light garland */
+  .lights { position:fixed; top:0; left:0; right:0; height:34px; display:flex; justify-content:space-around; z-index:5; pointer-events:none;
+            background:linear-gradient(#0a2a17,#0a2a17) 0 6px/100% 3px no-repeat; }
+  .lights span { width:14px; height:20px; border-radius:50% 50% 50% 50%/60% 60% 40% 40%; margin-top:8px; animation: blink 1.6s infinite; box-shadow:0 0 12px currentColor; }
+  .lights span:nth-child(4n+1){ background:#ff3b3b; color:#ff3b3b; }
+  .lights span:nth-child(4n+2){ background:#ffd93b; color:#ffd93b; animation-delay:.4s; }
+  .lights span:nth-child(4n+3){ background:#3bff7a; color:#3bff7a; animation-delay:.8s; }
+  .lights span:nth-child(4n+4){ background:#3b9bff; color:#3b9bff; animation-delay:1.2s; }
+  @keyframes blink { 0%,100%{opacity:1; transform:scale(1)} 50%{opacity:.35; transform:scale(.85)} }
+
+  /* Snowfall */
+  .snow { position:fixed; inset:0; pointer-events:none; z-index:4; overflow:hidden; }
+  .flake { position:absolute; top:-30px; color:#fff; animation: fall linear infinite, sway ease-in-out infinite alternate; text-shadow:0 0 6px rgba(255,255,255,.8); }
+  @keyframes fall { to { transform: translateY(110vh); } }
+  @keyframes sway { from { margin-left:-20px } to { margin-left:20px } }
+
+  header { text-align:center; padding:64px 16px 20px; color:#fff; position:relative; z-index:3; }
+  .santa { font-size:72px; display:inline-block; animation: bounce 1.4s ease-in-out infinite; filter:drop-shadow(0 6px 6px rgba(0,0,0,.35)); }
+  @keyframes bounce { 0%,100%{transform:translateY(0) rotate(-6deg)} 50%{transform:translateY(-14px) rotate(6deg)} }
+  h1 { margin:6px 0 4px; font-size:clamp(34px,9vw,52px); font-family: Georgia, "Times New Roman", serif; letter-spacing:1px;
+       text-shadow:0 3px 0 var(--dark-red), 0 0 24px rgba(247,201,72,.7); }
+  h1 .gold { color:var(--gold); }
+  .tag { margin:0; font-size:17px; opacity:.95; }
+  .trees { font-size:26px; letter-spacing:6px; margin-top:8px; animation: wiggle 3s ease-in-out infinite; display:block; }
+  @keyframes wiggle { 0%,100%{transform:rotate(-2deg)} 50%{transform:rotate(2deg)} }
+
+  main { position:relative; z-index:3; max-width:580px; margin:0 auto; padding:0 16px 60px; }
+  .card {
+    background:var(--snow); border-radius:20px; padding:22px 20px 26px;
+    border:4px dashed var(--red); outline:6px solid var(--snow);
+    box-shadow:0 14px 40px rgba(0,0,0,.4), 0 0 0 10px var(--gold);
+    margin-top:14px;
+  }
+  .info { background:linear-gradient(90deg,#fff3c4,#ffe28a); border:2px solid var(--gold); border-radius:12px; padding:12px 14px; text-align:center; font-weight:700; color:#6b3b00; }
+  label { display:block; font-weight:700; margin:20px 0 6px; color:var(--dark-red); }
+  label .e { margin-right:4px; }
+  small { display:block; font-weight:400; color:#6e5a5a; margin-top:2px; }
+  input, textarea { width:100%; padding:12px; font:inherit; color:inherit; border:2px solid #e3c9c9; border-radius:12px; background:#fff; transition:.15s; }
+  input:focus, textarea:focus { outline:none; border-color:var(--green); box-shadow:0 0 0 4px rgba(20,107,58,.2); }
   textarea { min-height:90px; resize:vertical; }
-  button { margin-top:24px; width:100%; padding:14px; font:inherit; font-weight:700; color:#fff; background:var(--green); border:0; border-radius:8px; cursor:pointer; }
+  button {
+    margin-top:28px; width:100%; padding:16px; font:inherit; font-size:19px; font-weight:800; color:#fff; letter-spacing:.5px;
+    background:repeating-linear-gradient(45deg,var(--red) 0 14px,#e8344f 14px 28px);
+    border:3px solid var(--dark-red); border-radius:14px; cursor:pointer; text-shadow:0 2px 0 rgba(0,0,0,.3);
+    box-shadow:0 6px 0 var(--dark-red), 0 10px 18px rgba(0,0,0,.3); transition:transform .1s, box-shadow .1s;
+  }
+  button:active { transform:translateY(5px); box-shadow:0 1px 0 var(--dark-red); }
   button:disabled { opacity:.6; }
-  .msg { margin-top:18px; padding:14px; border-radius:8px; display:none; }
-  .ok { background:#e3f2e8; color:#14432a; }
-  .err { background:#fbe3e3; color:#7a1a1a; }
-  .info { background:#fff; border:1px solid #e3d9ca; border-radius:8px; padding:12px 14px; margin-top:16px; font-size:15px; }
+  .msg { margin-top:20px; padding:16px; border-radius:12px; display:none; text-align:center; font-weight:700; }
+  .ok { background:#dff5e6; color:#0d4a27; border:2px solid var(--green); }
+  .err { background:#fde0e0; color:#7a1a1a; border:2px solid var(--red); }
+  footer { text-align:center; color:#fff; padding:0 0 40px; position:relative; z-index:3; font-size:15px; opacity:.9; }
+
+  /* Elf helper */
+  .chips { display:flex; flex-wrap:wrap; gap:8px; margin:8px 0 2px; }
+  .chip { border:2px solid var(--green); background:#fff; color:var(--green); border-radius:999px; padding:7px 12px; font:inherit; font-size:15px; font-weight:700; cursor:pointer; margin:0; width:auto; box-shadow:none; text-shadow:none; letter-spacing:0; }
+  .chip:active { transform:none; box-shadow:none; }
+  .chip.on { background:var(--green); color:#fff; }
+  .elf { margin-top:14px; border:3px dashed var(--green); border-radius:14px; background:#eefaf1; padding:12px 14px; }
+  .elf h3 { margin:0 0 4px; color:var(--green); font-size:18px; }
+  .elf textarea { min-height:80px; }
+  .elfbtn { margin-top:10px; padding:12px; font-size:16px; background:var(--green); border:3px solid #0d4a27; box-shadow:0 4px 0 #0d4a27; }
+  .elfbtn:active { transform:translateY(3px); box-shadow:0 1px 0 #0d4a27; }
+  .hint { margin-top:8px; font-size:14px; color:#0d4a27; background:#fff; border-radius:10px; padding:8px 10px; display:none; }
+  .hint ul { margin:4px 0 0 18px; padding:0; }
+  @media (prefers-reduced-motion: reduce) {
+    .santa,.trees,.lights span,.flake { animation:none !important; }
+  }
 </style>
 </head>
 <body>
+<div class="lights" id="lights" aria-hidden="true"></div>
+<div class="snow" id="snow" aria-hidden="true"></div>
+
 <header>
-  <h1>Secret Santa</h1>
-  <p id="sub">Tell us what you like. The draw happens after the deadline.</p>
+  <div class="santa">🎅</div>
+  <h1>Secret <span class="gold">Santa</span></h1>
+  <p class="tag">🎁 Tell Santa what you like. No peeking! 🎁</p>
+  <span class="trees">🎄⛄🎄🦌🎄⛄🎄</span>
 </header>
+
 <main>
-  <div class="info" id="info"></div>
-  <form id="f">
-    <label>Your name <input name="name" required autocomplete="name"></label>
-    <label>Your email <small>Your match is sent here</small>
-      <input name="email" type="email" required autocomplete="email"></label>
-    <label>Things I like <small>Hobbies, snacks, colors, brands, shows, anything</small>
-      <textarea name="likes" required></textarea></label>
-    <label>Things I don't want <small>Dislikes, allergies, stuff I already have</small>
-      <textarea name="dislikes"></textarea></label>
-    <label>Sizes or other notes <small>Optional</small>
-      <textarea name="notes"></textarea></label>
-    <label>Don't match me with <small>Optional. Names, separated by commas (partner, last year's match)</small>
-      <input name="exclude"></label>
-    <label>Group code <small>Ask the organizer if you don't have it</small>
-      <input name="code" required></label>
-    <button id="btn" type="submit">Submit my profile</button>
-    <div class="msg ok" id="ok">Got it! Submit again with the same email to update your profile.</div>
-    <div class="msg err" id="err">Something went wrong. Please try again.</div>
-  </form>
+  <div class="card">
+    <div class="info" id="info"></div>
+    <form id="f">
+      <label><span class="e">🔑</span>Group code <small>Ask the organizer if you don't have it</small>
+        <input name="code" required autocomplete="off"></label>
+      <label><span class="e">🎅</span>Your name <input name="name" required autocomplete="name"></label>
+      <label><span class="e">📧</span>Your email <small>Santa's elves send your match here</small>
+        <input name="email" type="email" required autocomplete="email"></label>
+      <label><span class="e">🍪</span>Things I like <small>Tap a few to get started, then add details (brands, flavors, hobbies)</small></label>
+      <div class="chips" id="chips"></div>
+      <textarea name="likes" id="likes" required placeholder="Example: dark roast coffee, trail running, cozy socks, sci-fi books"></textarea>
+
+      <div class="elf" id="elf" style="display:none">
+        <h3>🧝 Need help? Ask the elf</h3>
+        <small style="margin:0 0 6px">Ramble about what you're into. The elf turns it into a clear list for your Santa.</small>
+        <textarea id="ramble" placeholder="I drink way too much coffee, started running this year, hate scented candles..."></textarea>
+        <button type="button" class="elfbtn" id="elfbtn">✨ Write it up for me</button>
+        <div class="hint" id="hint"></div>
+      </div>
+      <label><span class="e">🙅</span>Things I don't want <small>Dislikes, allergies, stuff I already have</small>
+        <textarea name="dislikes" id="dislikes"></textarea></label>
+      <label><span class="e">🧦</span>Sizes or other notes <small>Optional</small>
+        <textarea name="notes"></textarea></label>
+      <label><span class="e">🚫</span>Don't match me with <small>Optional. Names, separated by commas (partner, last year's match)</small>
+        <input name="exclude"></label>
+      <button id="btn" type="submit">🎁 Send my wish list to Santa! 🎁</button>
+      <div class="msg ok" id="ok">🎉 Ho ho ho! Santa got your list. Submit again with the same email to update it. 🎄</div>
+      <div class="msg err" id="err">🙀 The elves dropped it! Please try again.</div>
+    </form>
+  </div>
 </main>
+<footer>🔔 Merry Christmas! 🔔</footer>
+
 <script>
   // ====== EDIT THESE ======
-  const SCRIPT_URL = "PASTE_YOUR_APPS_SCRIPT_WEB_APP_URL_HERE";
-  const INFO = "Budget: $30. Gifts due Dec 24. Sign up by Dec 10.";
+  const SCRIPT_URL = "https://script.google.com/macros/s/AKfycby-587AU-q11eI78yJyzBlXGj4yFPM0FpMJX4P-zlFy2_WBSE1-ihc7ilAJPOsHrzm2BQ/exec";
+  const INFO = "🎁 Budget: $30  |  📅 Gifts due Dec 24  |  ⏰ Sign up by Dec 10";
   // ========================
+
   document.getElementById("info").textContent = INFO;
+
+  // Light garland
+  const lights = document.getElementById("lights");
+  for (let i = 0; i < 24; i++) lights.appendChild(document.createElement("span"));
+
+  // Snowfall
+  const snow = document.getElementById("snow");
+  const symbols = ["❄", "❅", "❆", "✦", "🎁"];
+  for (let i = 0; i < 45; i++) {
+    const s = document.createElement("div");
+    s.className = "flake";
+    s.textContent = symbols[Math.floor(Math.random() * symbols.length)];
+    s.style.left = Math.random() * 100 + "vw";
+    s.style.fontSize = (10 + Math.random() * 22) + "px";
+    s.style.opacity = (0.5 + Math.random() * 0.5).toFixed(2);
+    s.style.animationDuration = (7 + Math.random() * 10) + "s, " + (2 + Math.random() * 3) + "s";
+    s.style.animationDelay = (-Math.random() * 14) + "s, 0s";
+    snow.appendChild(s);
+  }
+
   const f = document.getElementById("f"), btn = document.getElementById("btn");
   const ok = document.getElementById("ok"), err = document.getElementById("err");
+  const label = btn.textContent;
+  const likes = document.getElementById("likes"), dislikes = document.getElementById("dislikes");
+  const ready = !SCRIPT_URL.startsWith("PASTE_");
+
+  // Talk to the Apps Script. Returns parsed JSON, or throws if the browser blocks the read.
+  async function api(payload) {
+    const r = await fetch(SCRIPT_URL, {
+      method: "POST",
+      headers: { "Content-Type": "text/plain;charset=utf-8" },
+      body: JSON.stringify(payload)
+    });
+    return r.json();
+  }
+
+  // Quick-pick chips (work with or without the AI helper)
+  const CHIPS = ["☕ Coffee or tea", "🍫 Sweets", "🧂 Snacks", "🍷 Drinks", "📚 Books", "🎮 Games", "🎧 Music", "🧦 Cozy stuff",
+                 "🧘 Self-care", "🍳 Cooking", "🥾 Outdoors", "🏃 Fitness", "🛠 Tools and DIY", "🎨 Crafts", "💻 Tech", "🐶 Pets", "🌱 Plants"];
+  const chipBox = document.getElementById("chips");
+  const picked = [];
+  CHIPS.forEach(c => {
+    const b = document.createElement("button");
+    b.type = "button"; b.className = "chip"; b.textContent = c;
+    b.addEventListener("click", () => {
+      const word = c.replace(/^\S+\s/, "").toLowerCase();
+      const i = picked.indexOf(word);
+      if (i >= 0) { picked.splice(i, 1); b.classList.remove("on"); return; }
+      picked.push(word); b.classList.add("on");
+      likes.value = likes.value.trim() ? likes.value.trim().replace(/,?$/, ", ") + word : word;
+    });
+    chipBox.appendChild(b);
+  });
+
+  // Page info + AI helper availability come from the script
+  if (ready) {
+    api({ action: "config" }).then(c => {
+      if (c && c.budget) {
+        document.getElementById("info").textContent =
+          "🎁 Budget: $" + c.budget + "  |  📅 Gifts due " + c.giftDate + "  |  ⏰ Sign up by " + c.signupBy;
+      }
+      if (c && c.ai) document.getElementById("elf").style.display = "block";
+    }).catch(() => {});
+  }
+
+  // Elf helper
+  const elfbtn = document.getElementById("elfbtn"), hint = document.getElementById("hint");
+  elfbtn.addEventListener("click", async () => {
+    const code = f.elements.code.value.trim();
+    const text = document.getElementById("ramble").value.trim();
+    hint.style.display = "block";
+    if (!code) { hint.textContent = "🔑 Enter the group code at the top first."; return; }
+    if (!text && !picked.length) { hint.textContent = "Tap a few chips or ramble a little first."; return; }
+    elfbtn.disabled = true; const old = elfbtn.textContent; elfbtn.textContent = "🧝 The elf is writing...";
+    try {
+      const r = await api({ action: "help", code, text, picks: picked.join(", ") });
+      if (!r.ok) {
+        hint.textContent = r.error === "bad code" ? "That group code isn't right."
+          : r.error === "limit" ? "The elf is out of energy for today. Please write it yourself."
+          : "The elf got tangled in tinsel. Try again.";
+      } else {
+        const put = (el, v) => { if (v) el.value = el.value.trim() ? el.value.trim() + "\n" + v : v; };
+        put(likes, r.likes); put(dislikes, r.dislikes);
+        hint.innerHTML = "✅ Added to your lists above. Edit anything you like!" +
+          (r.questions && r.questions.length
+            ? "<br>The elf wonders, to make your Santa's job easier:<ul>" + r.questions.map(q => "<li>" + q.replace(/</g, "&lt;") + "</li>").join("") + "</ul>"
+            : "");
+      }
+    } catch (x) {
+      hint.textContent = "The elf couldn't be reached. Please write it yourself.";
+    }
+    elfbtn.disabled = false; elfbtn.textContent = old;
+  });
+
+  // Submit
   f.addEventListener("submit", async (e) => {
     e.preventDefault();
     ok.style.display = err.style.display = "none";
-    btn.disabled = true; btn.textContent = "Sending...";
+    btn.disabled = true; btn.textContent = "🛷 Sleighing it over...";
     const data = Object.fromEntries(new FormData(f).entries());
     try {
-      // no-cors: the response is opaque, so a resolved fetch means it was sent
-      await fetch(SCRIPT_URL, {
-        method: "POST",
-        mode: "no-cors",
-        headers: { "Content-Type": "text/plain;charset=utf-8" },
-        body: JSON.stringify(data)
-      });
-      ok.style.display = "block";
+      let r = null;
+      try { r = await api(data); }
+      catch (x) {
+        // Browser blocked reading the reply. Send it blind so the profile still gets saved.
+        await fetch(SCRIPT_URL, { method: "POST", mode: "no-cors", headers: { "Content-Type": "text/plain;charset=utf-8" }, body: JSON.stringify(data) });
+      }
+      if (r && !r.ok) {
+        err.textContent = r.error === "bad code" ? "🔑 That group code isn't right. Check with the organizer." : "🙀 The elves dropped it! Please try again.";
+        err.style.display = "block";
+      } else {
+        ok.style.display = "block";
+      }
     } catch (x) {
+      err.textContent = "🙀 The elves dropped it! Please try again.";
       err.style.display = "block";
     }
-    btn.disabled = false; btn.textContent = "Submit my profile";
+    btn.disabled = false; btn.textContent = label;
   });
 </script>
 </body>
