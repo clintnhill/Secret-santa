@@ -143,7 +143,8 @@
   /* Santa's sleigh flies across the sky */
   .sleigh { position:fixed; top:70px; left:-420px; z-index:7; font-size:48px; white-space:nowrap; pointer-events:none;
             animation: fly 14s linear infinite; filter: drop-shadow(0 6px 6px rgba(0,0,0,.4)); }
-  @keyframes fly { 0% { transform: translate(0,0) rotate(4deg); } 50% { transform: translate(60vw,-18px) rotate(-3deg); } 100% { transform: translate(130vw,10px) rotate(4deg); } }
+  /* emoji face left, so mirror them: reindeer lead, sleigh and Santa trail behind */
+  @keyframes fly { 0% { transform: translate(0,0) rotate(-4deg) scaleX(-1); } 50% { transform: translate(60vw,-18px) rotate(3deg) scaleX(-1); } 100% { transform: translate(130vw,10px) rotate(-4deg) scaleX(-1); } }
 
   .floaters { position:fixed; inset:0; z-index:2; pointer-events:none; overflow:hidden; }
   .fl { position:absolute; bottom:-60px; animation: rise linear infinite; opacity:.9; }
