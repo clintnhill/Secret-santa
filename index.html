@@ -3,7 +3,7 @@
 <head>
 <meta charset="utf-8">
 <meta name="viewport" content="width=device-width, initial-scale=1">
-<title>🎅 Secret Santa 🎄</title>
+<title>🎅 Secret Santa 2026 🎄</title>
 <link rel="icon" href="data:image/svg+xml,<svg xmlns=%27http://www.w3.org/2000/svg%27 viewBox=%270 0 100 100%27><text y=%27.9em%27 font-size=%2790%27>🎅</text></svg>">
 <style>
   :root { --red:#c41e3a; --dark-red:#8b1224; --green:#146b3a; --gold:#f7c948; --snow:#fffdf7; }
@@ -84,20 +84,102 @@
   .elfbtn:active { transform:translateY(3px); box-shadow:0 1px 0 #0d4a27; }
   .hint { margin-top:8px; font-size:14px; color:#0d4a27; background:#fff; border-radius:10px; padding:8px 10px; display:none; }
   .hint ul { margin:4px 0 0 18px; padding:0; }
+  /* ===== EXTRA OVER THE TOP ===== */
+  body { background-size: 60px 60px, 90px 90px, auto; }
+  body::before { /* aurora glow */
+    content:""; position:fixed; inset:-20%; z-index:0; pointer-events:none; opacity:.55;
+    background: radial-gradient(40% 30% at 20% 30%, rgba(255,215,64,.55), transparent 70%),
+                radial-gradient(35% 35% at 80% 25%, rgba(255,80,110,.55), transparent 70%),
+                radial-gradient(40% 35% at 55% 75%, rgba(60,255,150,.45), transparent 70%);
+    animation: aurora 12s ease-in-out infinite alternate;
+  }
+  @keyframes aurora { from { transform: translate(-4%,-3%) rotate(-3deg) scale(1); } to { transform: translate(4%,3%) rotate(3deg) scale(1.15); } }
+
+  h1 {
+    font-size: clamp(44px, 12vw, 76px); line-height:1; text-transform:uppercase; letter-spacing:3px;
+    background: linear-gradient(90deg,#fff,#ffd740,#ff5c7a,#7dffb2,#fff,#ffd740);
+    background-size: 300% 100%; -webkit-background-clip:text; background-clip:text; color:transparent;
+    animation: shimmer 4s linear infinite, pulse 1.6s ease-in-out infinite;
+    filter: drop-shadow(0 0 14px rgba(255,215,64,.9)) drop-shadow(0 4px 0 var(--dark-red));
+    text-shadow:none;
+  }
+  h1 .gold { color:transparent; }
+  @keyframes shimmer { to { background-position: -300% 0; } }
+  @keyframes pulse { 0%,100% { transform: scale(1); } 50% { transform: scale(1.06); } }
+
+  .santa { font-size: 96px; }
+  .tag { font-size: 20px; font-weight:700; }
+
+  .ticker { position:relative; z-index:3; overflow:hidden; white-space:nowrap; background:var(--gold); color:var(--dark-red);
+            font-weight:900; letter-spacing:2px; border-top:3px solid #fff; border-bottom:3px solid #fff; margin:14px 0 6px; }
+  .ticker div { display:inline-block; padding:6px 0; animation: marquee 22s linear infinite; }
+  @keyframes marquee { from { transform: translateX(0); } to { transform: translateX(-50%); } }
+
+  .countdown { position:relative; z-index:3; display:flex; gap:10px; justify-content:center; margin:12px auto 0; flex-wrap:wrap; }
+  .cd { background:rgba(255,255,255,.95); border:3px solid var(--gold); border-radius:14px; padding:8px 14px; text-align:center; min-width:120px;
+        box-shadow:0 0 18px rgba(247,201,72,.8); animation: bob 2.2s ease-in-out infinite; }
+  .cd:nth-child(2) { animation-delay:.5s; }
+  .cd b { display:block; font-size:34px; color:var(--red); font-family:Georgia,serif; }
+  .cd span { font-size:13px; font-weight:700; color:var(--green); }
+  @keyframes bob { 0%,100% { transform: translateY(0) rotate(-2deg); } 50% { transform: translateY(-6px) rotate(2deg); } }
+
+  .card { position:relative; animation: glow 2.4s ease-in-out infinite alternate; }
+  @keyframes glow { from { box-shadow:0 14px 40px rgba(0,0,0,.4), 0 0 0 10px var(--gold), 0 0 25px 12px rgba(247,201,72,.5); }
+                    to   { box-shadow:0 14px 40px rgba(0,0,0,.4), 0 0 0 10px #ffe58a, 0 0 55px 22px rgba(255,92,122,.7); } }
+  .card::before, .card::after { position:absolute; font-size:44px; z-index:6; pointer-events:none; animation: wiggle 2.5s ease-in-out infinite; }
+  .card::before { content:"🎅"; top:-34px; left:-26px; transform:rotate(-20deg); }
+  .card::after  { content:"🦌"; top:-30px; right:-22px; }
+
+  label { transition: transform .15s; }
+  label:hover { transform: translateX(4px) scale(1.02); }
+  input:focus, textarea:focus { box-shadow:0 0 0 5px rgba(247,201,72,.65), 0 0 20px rgba(20,107,58,.5); }
+  .chip { transition: transform .12s; }
+  .chip:hover { transform: scale(1.12) rotate(-3deg); }
+  .chip.on { animation: pop .35s ease-out; }
+  @keyframes pop { 0% { transform:scale(1); } 50% { transform:scale(1.35) rotate(6deg); } 100% { transform:scale(1); } }
+  button[type=submit] { animation: throb 1.2s ease-in-out infinite; }
+  @keyframes throb { 0%,100% { transform: scale(1); } 50% { transform: scale(1.035); } }
+
+  /* Santa's sleigh flies across the sky */
+  .sleigh { position:fixed; top:70px; left:-420px; z-index:7; font-size:48px; white-space:nowrap; pointer-events:none;
+            animation: fly 14s linear infinite; filter: drop-shadow(0 6px 6px rgba(0,0,0,.4)); }
+  @keyframes fly { 0% { transform: translate(0,0) rotate(4deg); } 50% { transform: translate(60vw,-18px) rotate(-3deg); } 100% { transform: translate(130vw,10px) rotate(4deg); } }
+
+  .floaters { position:fixed; inset:0; z-index:2; pointer-events:none; overflow:hidden; }
+  .fl { position:absolute; bottom:-60px; animation: rise linear infinite; opacity:.9; }
+  @keyframes rise { to { transform: translateY(-115vh) rotate(360deg); } }
+
+  .spark { position:fixed; z-index:50; pointer-events:none; font-size:18px; animation: sparkfade .9s ease-out forwards; }
+  @keyframes sparkfade { from { opacity:1; transform: translate(0,0) scale(1); } to { opacity:0; transform: translate(var(--dx),var(--dy)) scale(.2) rotate(240deg); } }
+
+  .confetti { position:fixed; top:-20px; z-index:60; pointer-events:none; font-size:26px; animation: confall 3s ease-in forwards; }
+  @keyframes confall { to { transform: translateY(110vh) translateX(var(--dx)) rotate(720deg); opacity:.9; } }
+
+  .jingle { position:fixed; right:14px; bottom:14px; z-index:70; width:auto; margin:0; padding:10px 14px; font-size:16px; border-radius:999px;
+            background:var(--gold); color:var(--dark-red); border:3px solid #fff; box-shadow:0 4px 14px rgba(0,0,0,.4); text-shadow:none; animation:none; }
+
   @media (prefers-reduced-motion: reduce) {
-    .santa,.trees,.lights span,.flake { animation:none !important; }
+    .santa,.trees,.lights span,.flake,.sleigh,.fl,.ticker div,.cd,.card,h1,body::before,button[type=submit],.card::before,.card::after { animation:none !important; }
   }
 </style>
 </head>
 <body>
 <div class="lights" id="lights" aria-hidden="true"></div>
 <div class="snow" id="snow" aria-hidden="true"></div>
+<div class="floaters" id="floaters" aria-hidden="true"></div>
+<div class="sleigh" aria-hidden="true">🦌🦌🦌🦌🛷🎅</div>
+<button type="button" class="jingle" id="jingle" aria-label="Play jingle bells">🔔 Jingle!</button>
 
 <header>
   <div class="santa">🎅</div>
-  <h1>Secret <span class="gold">Santa</span></h1>
+  <h1>Secret <span class="gold">Santa</span> <span class="gold">2026</span></h1>
   <p class="tag">🎁 Tell Santa what you like. No peeking! 🎁</p>
-  <span class="trees">🎄⛄🎄🦌🎄⛄🎄</span>
+  <span class="trees">🎄⛄🎄🦌🎄⛄🎄🎁🎄⛄🎄</span>
+  <div class="countdown" aria-hidden="true">
+    <div class="cd"><b id="cdXmas">--</b><span>DAYS TO CHRISTMAS 🎄</span></div>
+    <div class="cd"><b id="cdGift">--</b><span>DAYS TO GIFT DAY 🎁</span></div>
+  </div>
+  <div class="ticker" aria-hidden="true"><div id="tick"></div></div>
 </header>
 
 <main>
@@ -132,12 +214,12 @@
     </form>
   </div>
 </main>
-<footer>🔔 Merry Christmas! 🔔</footer>
+<footer>🔔 Merry Christmas 2026! 🔔</footer>
 
 <script>
   // ====== EDIT THESE ======
   const SCRIPT_URL = "https://script.google.com/macros/s/AKfycby-587AU-q11eI78yJyzBlXGj4yFPM0FpMJX4P-zlFy2_WBSE1-ihc7ilAJPOsHrzm2BQ/exec";
-  const INFO = "🎁 Budget: $30  |  📅 Gifts due Dec 24  |  ⏰ Sign up by Dec 10";
+  const INFO = "🎁 Budget: $30  |  📅 Gifts due Dec 15  |  ⏰ Sign up by Dec 10";
   // ========================
 
   document.getElementById("info").textContent = INFO;
@@ -160,6 +242,98 @@
     s.style.animationDelay = (-Math.random() * 14) + "s, 0s";
     snow.appendChild(s);
   }
+
+
+  // ===== Over the top extras =====
+  const reduce = window.matchMedia("(prefers-reduced-motion: reduce)").matches;
+
+  // Countdowns
+  let giftDateStr = "Dec 15";
+  function daysUntil(d) { return Math.max(0, Math.ceil((d - new Date()) / 86400000)); }
+  function renderCountdown() {
+    document.getElementById("cdXmas").textContent = daysUntil(new Date("2026-12-25T00:00:00"));
+    const g = new Date(giftDateStr + ", 2026 23:59:00");
+    document.getElementById("cdGift").textContent = isNaN(g) ? "--" : daysUntil(g);
+  }
+  renderCountdown();
+
+  // Ticker
+  const phrase = "🎅 HO HO HO! 🎁 SECRET SANTA TIME! 🎄 NO PEEKING! ⛄ NAUGHTY OR NICE? 🦌 ";
+  document.getElementById("tick").textContent = phrase.repeat(12);
+
+  // Floating gifts and trees rising up the screen
+  if (!reduce) {
+    const fl = document.getElementById("floaters");
+    const em = ["🎁", "🎄", "⭐", "🍪", "🥛", "🧦", "🔔", "🍬", "🎀"];
+    for (let i = 0; i < 18; i++) {
+      const e = document.createElement("div");
+      e.className = "fl";
+      e.textContent = em[i % em.length];
+      e.style.left = Math.random() * 100 + "vw";
+      e.style.fontSize = (20 + Math.random() * 30) + "px";
+      e.style.animationDuration = (12 + Math.random() * 14) + "s";
+      e.style.animationDelay = (-Math.random() * 20) + "s";
+      fl.appendChild(e);
+    }
+  }
+
+  // Sparkle trail behind the cursor or finger
+  let lastSpark = 0;
+  function sparkle(x, y) {
+    if (reduce) return;
+    const now = Date.now();
+    if (now - lastSpark < 45) return;
+    lastSpark = now;
+    const s = document.createElement("div");
+    s.className = "spark";
+    s.textContent = ["✨", "⭐", "❄️", "🎄", "💫"][Math.floor(Math.random() * 5)];
+    s.style.left = x + "px"; s.style.top = y + "px";
+    s.style.setProperty("--dx", (Math.random() * 60 - 30) + "px");
+    s.style.setProperty("--dy", (20 + Math.random() * 50) + "px");
+    document.body.appendChild(s);
+    setTimeout(() => s.remove(), 900);
+  }
+  window.addEventListener("mousemove", e => sparkle(e.clientX, e.clientY));
+  window.addEventListener("touchmove", e => { const t = e.touches[0]; if (t) sparkle(t.clientX, t.clientY); }, { passive: true });
+
+  // Confetti blast
+  function confetti() {
+    if (reduce) return;
+    const bits = ["🎉", "🎊", "🎁", "⭐", "🎄", "❄️", "🍬", "🔔", "✨"];
+    for (let i = 0; i < 90; i++) {
+      const c = document.createElement("div");
+      c.className = "confetti";
+      c.textContent = bits[Math.floor(Math.random() * bits.length)];
+      c.style.left = Math.random() * 100 + "vw";
+      c.style.setProperty("--dx", (Math.random() * 200 - 100) + "px");
+      c.style.animationDelay = (Math.random() * 0.8) + "s";
+      c.style.animationDuration = (2.2 + Math.random() * 2) + "s";
+      document.body.appendChild(c);
+      setTimeout(() => c.remove(), 5500);
+    }
+  }
+
+  // Jingle bells with the Web Audio API (starts only when tapped)
+  document.getElementById("jingle").addEventListener("click", () => {
+    try {
+      const ctx = new (window.AudioContext || window.webkitAudioContext)();
+      const N = { E: 659.25, G: 783.99, C: 523.25, D: 587.33, F: 698.46 };
+      const song = [["E",1],["E",1],["E",2],["E",1],["E",1],["E",2],["E",1],["G",1],["C",1.5],["D",.5],["E",3],
+                    ["F",1],["F",1],["F",1.5],["F",.5],["F",1],["E",1],["E",1],["E",.5],["E",.5],["E",1],["D",1],["D",1],["E",1],["D",2],["G",2]];
+      let t = ctx.currentTime + 0.05;
+      song.forEach(([n, d]) => {
+        const o = ctx.createOscillator(), g = ctx.createGain();
+        o.type = "triangle"; o.frequency.value = N[n];
+        g.gain.setValueAtTime(0.0001, t);
+        g.gain.exponentialRampToValueAtTime(0.25, t + 0.02);
+        g.gain.exponentialRampToValueAtTime(0.0001, t + d * 0.28);
+        o.connect(g); g.connect(ctx.destination);
+        o.start(t); o.stop(t + d * 0.3);
+        t += d * 0.3;
+      });
+      confetti();
+    } catch (x) {}
+  });
 
   const f = document.getElementById("f"), btn = document.getElementById("btn");
   const ok = document.getElementById("ok"), err = document.getElementById("err");
@@ -201,6 +375,7 @@
       if (c && c.budget) {
         document.getElementById("info").textContent =
           "🎁 Budget: $" + c.budget + "  |  📅 Gifts due " + c.giftDate + "  |  ⏰ Sign up by " + c.signupBy;
+        if (c.giftDate) { giftDateStr = c.giftDate; renderCountdown(); }
       }
       if (c && c.ai) document.getElementById("elf").style.display = "block";
     }).catch(() => {});
@@ -253,6 +428,7 @@
         err.style.display = "block";
       } else {
         ok.style.display = "block";
+        confetti();
       }
     } catch (x) {
       err.textContent = "🙀 The elves dropped it! Please try again.";
