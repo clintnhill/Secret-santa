@@ -147,8 +147,8 @@
   @keyframes fly { 0% { transform: translate(0,0) rotate(-4deg) scaleX(-1); } 50% { transform: translate(60vw,-18px) rotate(3deg) scaleX(-1); } 100% { transform: translate(130vw,10px) rotate(-4deg) scaleX(-1); } }
 
   .floaters { position:fixed; inset:0; z-index:2; pointer-events:none; overflow:hidden; }
-  .fl { position:absolute; bottom:-60px; animation: rise linear infinite; opacity:.9; }
-  @keyframes rise { to { transform: translateY(-115vh) rotate(360deg); } }
+  .fl { position:absolute; top:-60px; animation: drop linear infinite; opacity:.9; }
+  @keyframes drop { to { transform: translateY(115vh) rotate(360deg); } }
 
   .spark { position:fixed; z-index:50; pointer-events:none; font-size:18px; animation: sparkfade .9s ease-out forwards; }
   @keyframes sparkfade { from { opacity:1; transform: translate(0,0) scale(1); } to { opacity:0; transform: translate(var(--dx),var(--dy)) scale(.2) rotate(240deg); } }
@@ -178,7 +178,7 @@
   <span class="trees">🎄⛄🎄🦌🎄⛄🎄🎁🎄⛄🎄</span>
   <div class="countdown" aria-hidden="true">
     <div class="cd"><b id="cdXmas">--</b><span>DAYS TO CHRISTMAS 🎄</span></div>
-    <div class="cd"><b id="cdGift">--</b><span>DAYS TO GIFT DAY 🎁</span></div>
+    <div class="cd"><b id="cdGift">--</b><span>DAYS UNTIL MATCHES 📬</span></div>
   </div>
   <div class="ticker" aria-hidden="true"><div id="tick"></div></div>
 </header>
@@ -189,26 +189,26 @@
     <form id="f">
       <label><span class="e">🔑</span>Group code <small>Ask the organizer if you don't have it</small>
         <input name="code" required autocomplete="off"></label>
+
+      <div class="elf" id="elf" style="display:none">
+        <h3>🧝 Let the elf fill this out for you</h3>
+        <small style="margin:0 0 6px">Ramble about what you're into, what you hate, your sizes, anyone you shouldn't be matched with. The elf fills in the rest of the form. Check it and tweak anything.</small>
+        <textarea id="ramble" placeholder="I drink way too much dark roast coffee, started trail running this year, love sci-fi books, hate scented candles. I wear a medium. Don't match me with my sister Sam..."></textarea>
+        <button type="button" class="elfbtn" id="elfbtn">✨ Fill out my form</button>
+        <div class="hint" id="hint"></div>
+      </div>
+
       <label><span class="e">🎅</span>Your name <input name="name" required autocomplete="name"></label>
       <label><span class="e">📧</span>Your email <small>Santa's elves send your match here</small>
         <input name="email" type="email" required autocomplete="email"></label>
-      <label><span class="e">🍪</span>Things I like <small>Tap a few to get started, then add details (brands, flavors, hobbies)</small></label>
-      <div class="chips" id="chips"></div>
-      <textarea name="likes" id="likes" required placeholder="Example: dark roast coffee, trail running, cozy socks, sci-fi books"></textarea>
-
-      <div class="elf" id="elf" style="display:none">
-        <h3>🧝 Need help? Ask the elf</h3>
-        <small style="margin:0 0 6px">Ramble about what you're into. The elf turns it into a clear list for your Santa.</small>
-        <textarea id="ramble" placeholder="I drink way too much coffee, started running this year, hate scented candles..."></textarea>
-        <button type="button" class="elfbtn" id="elfbtn">✨ Write it up for me</button>
-        <div class="hint" id="hint"></div>
-      </div>
+      <label><span class="e">🍪</span>Things I like <small>Hobbies, snacks, brands, flavors, shows, anything</small>
+        <textarea name="likes" id="likes" required placeholder="Example: dark roast coffee, trail running, cozy socks, sci-fi books"></textarea></label>
       <label><span class="e">🙅</span>Things I don't want <small>Dislikes, allergies, stuff I already have</small>
         <textarea name="dislikes" id="dislikes"></textarea></label>
       <label><span class="e">🧦</span>Sizes or other notes <small>Optional</small>
-        <textarea name="notes"></textarea></label>
+        <textarea name="notes" id="notes"></textarea></label>
       <label><span class="e">🚫</span>Don't match me with <small>Optional. Names, separated by commas (partner, last year's match)</small>
-        <input name="exclude"></label>
+        <input name="exclude" id="exclude"></label>
       <button id="btn" type="submit">🎁 Send my wish list to Santa! 🎁</button>
       <div class="msg ok" id="ok">🎉 Ho ho ho! Santa got your list. Submit again with the same email to update it. 🎄</div>
       <div class="msg err" id="err">🙀 The elves dropped it! Please try again.</div>
@@ -220,7 +220,7 @@
 <script>
   // ====== EDIT THESE ======
   const SCRIPT_URL = "https://script.google.com/macros/s/AKfycby-587AU-q11eI78yJyzBlXGj4yFPM0FpMJX4P-zlFy2_WBSE1-ihc7ilAJPOsHrzm2BQ/exec";
-  const INFO = "🎁 Budget: $30  |  📅 Gifts due Dec 15  |  ⏰ Sign up by Dec 10";
+  const INFO = "🎁 Budget: $30  |  ⏰ Sign up by Dec 10  |  📬 Matches emailed Dec 15  |  📅 Gifts due Dec 25";
   // ========================
 
   document.getElementById("info").textContent = INFO;
@@ -249,11 +249,11 @@
   const reduce = window.matchMedia("(prefers-reduced-motion: reduce)").matches;
 
   // Countdowns
-  let giftDateStr = "Dec 15";
+  let drawDateStr = "Dec 15";
   function daysUntil(d) { return Math.max(0, Math.ceil((d - new Date()) / 86400000)); }
   function renderCountdown() {
     document.getElementById("cdXmas").textContent = daysUntil(new Date("2026-12-25T00:00:00"));
-    const g = new Date(giftDateStr + ", 2026 23:59:00");
+    const g = new Date(drawDateStr + ", 2026 00:00:00");
     document.getElementById("cdGift").textContent = isNaN(g) ? "--" : daysUntil(g);
   }
   renderCountdown();
@@ -352,61 +352,46 @@
     return r.json();
   }
 
-  // Quick-pick chips (work with or without the AI helper)
-  const CHIPS = ["☕ Coffee or tea", "🍫 Sweets", "🧂 Snacks", "🍷 Drinks", "📚 Books", "🎮 Games", "🎧 Music", "🧦 Cozy stuff",
-                 "🧘 Self-care", "🍳 Cooking", "🥾 Outdoors", "🏃 Fitness", "🛠 Tools and DIY", "🎨 Crafts", "💻 Tech", "🐶 Pets", "🌱 Plants"];
-  const chipBox = document.getElementById("chips");
-  const picked = [];
-  CHIPS.forEach(c => {
-    const b = document.createElement("button");
-    b.type = "button"; b.className = "chip"; b.textContent = c;
-    b.addEventListener("click", () => {
-      const word = c.replace(/^\S+\s/, "").toLowerCase();
-      const i = picked.indexOf(word);
-      if (i >= 0) { picked.splice(i, 1); b.classList.remove("on"); return; }
-      picked.push(word); b.classList.add("on");
-      likes.value = likes.value.trim() ? likes.value.trim().replace(/,?$/, ", ") + word : word;
-    });
-    chipBox.appendChild(b);
-  });
-
   // Page info + AI helper availability come from the script
   if (ready) {
     api({ action: "config" }).then(c => {
       if (c && c.budget) {
         document.getElementById("info").textContent =
-          "🎁 Budget: $" + c.budget + "  |  📅 Gifts due " + c.giftDate + "  |  ⏰ Sign up by " + c.signupBy;
-        if (c.giftDate) { giftDateStr = c.giftDate; renderCountdown(); }
+          "🎁 Budget: $" + c.budget + "  |  ⏰ Sign up by " + c.signupBy + "  |  📬 Matches emailed " + c.drawDate + "  |  📅 Gifts due " + c.giftDate;
+        if (c.drawDate) { drawDateStr = c.drawDate; renderCountdown(); }
       }
       if (c && c.ai) document.getElementById("elf").style.display = "block";
     }).catch(() => {});
   }
 
-  // Elf helper
+  // Elf helper: fills in the rest of the form
   const elfbtn = document.getElementById("elfbtn"), hint = document.getElementById("hint");
+  const notesEl = document.getElementById("notes"), excludeEl = document.getElementById("exclude");
   elfbtn.addEventListener("click", async () => {
     const code = f.elements.code.value.trim();
     const text = document.getElementById("ramble").value.trim();
     hint.style.display = "block";
-    if (!code) { hint.textContent = "🔑 Enter the group code at the top first."; return; }
-    if (!text && !picked.length) { hint.textContent = "Tap a few chips or ramble a little first."; return; }
+    if (!code) { hint.textContent = "🔑 Enter the group code first."; return; }
+    if (!text) { hint.textContent = "Ramble a little first. A couple of sentences is plenty."; return; }
     elfbtn.disabled = true; const old = elfbtn.textContent; elfbtn.textContent = "🧝 The elf is writing...";
     try {
-      const r = await api({ action: "help", code, text, picks: picked.join(", ") });
+      const r = await api({ action: "help", code, text });
       if (!r.ok) {
         hint.textContent = r.error === "bad code" ? "That group code isn't right."
-          : r.error === "limit" ? "The elf is out of energy for today. Please write it yourself."
+          : r.error === "limit" ? "The elf is out of energy for today. Please fill it in yourself."
           : "The elf got tangled in tinsel. Try again.";
       } else {
         const put = (el, v) => { if (v) el.value = el.value.trim() ? el.value.trim() + "\n" + v : v; };
-        put(likes, r.likes); put(dislikes, r.dislikes);
-        hint.innerHTML = "✅ Added to your lists above. Edit anything you like!" +
+        put(likes, r.likes); put(dislikes, r.dislikes); put(notesEl, r.notes);
+        if (r.exclude) excludeEl.value = excludeEl.value.trim() ? excludeEl.value.trim() + ", " + r.exclude : r.exclude;
+        hint.innerHTML = "✅ Done! Scroll down, add your name and email, and check everything." +
           (r.questions && r.questions.length
             ? "<br>The elf wonders, to make your Santa's job easier:<ul>" + r.questions.map(q => "<li>" + q.replace(/</g, "&lt;") + "</li>").join("") + "</ul>"
             : "");
+        confetti();
       }
     } catch (x) {
-      hint.textContent = "The elf couldn't be reached. Please write it yourself.";
+      hint.textContent = "The elf couldn't be reached. Please fill it in yourself.";
     }
     elfbtn.disabled = false; elfbtn.textContent = old;
   });
