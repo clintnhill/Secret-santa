@@ -187,11 +187,11 @@
   <div class="card">
     <div class="info" id="info"></div>
     <form id="f">
+      <label><span class="e">🔑</span>Group code <small>Ask the organizer if you don't have it</small>
+        <input name="code" required autocomplete="off"></label>
       <label><span class="e">🎅</span>Your name <input name="name" required autocomplete="name"></label>
       <label><span class="e">📧</span>Your email <small>Santa's elves send your match here</small>
         <input name="email" type="email" required autocomplete="email"></label>
-      <label><span class="e">🔑</span>Group code <small>Ask the organizer if you don't have it</small>
-        <input name="code" required autocomplete="off"></label>
 
       <div class="elf" id="elf" style="display:none">
         <h3>🧝 Let the elf fill this out for you</h3>
@@ -381,10 +381,10 @@
           : r.error === "limit" ? "The elf is out of energy for today. Please fill it in yourself."
           : "The elf got tangled in tinsel. Try again.";
       } else {
-        const put = (el, v) => { if (v) el.value = el.value.trim() ? el.value.trim() + "\n" + v : v; };
+        const put = (el, v) => { if (v) el.value = v; };
         put(likes, r.likes); put(dislikes, r.dislikes); put(notesEl, r.notes);
-        if (r.exclude) excludeEl.value = excludeEl.value.trim() ? excludeEl.value.trim() + ", " + r.exclude : r.exclude;
-        hint.innerHTML = "✅ Done! Scroll down, add your name and email, and check everything." +
+        put(excludeEl, r.exclude);
+        hint.innerHTML = "✅ Done! Scroll down to check the fields below and tweak anything." +
           (r.questions && r.questions.length
             ? "<br>The elf wonders, to make your Santa's job easier:<ul>" + r.questions.map(q => "<li>" + q.replace(/</g, "&lt;") + "</li>").join("") + "</ul>"
             : "");
