@@ -379,7 +379,7 @@
       if (!r.ok) {
         hint.textContent = r.error === "bad code" ? "That group code isn't right."
           : r.error === "limit" ? "The elf is out of energy for today. Please fill it in yourself."
-          : "The elf got tangled in tinsel. Try again.";
+          : "The elf got tangled in tinsel." + (r.detail ? " (" + String(r.detail).replace(/[<>]/g, "") + ")" : " Try again.");
       } else {
         const put = (el, v) => { if (v) el.value = v; };
         put(likes, r.likes); put(dislikes, r.dislikes); put(notesEl, r.notes);
