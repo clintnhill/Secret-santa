@@ -191,6 +191,12 @@
 <main>
   <div class="card">
     <div class="info" id="info"></div>
+    <div class="drawn" id="drawn" style="display:none;text-align:center;padding:18px 8px">
+      <div style="font-size:48px">🎅🎁</div>
+      <h2 style="margin:8px 0">The draw is done!</h2>
+      <p style="font-size:17px;line-height:1.5">Check your email. Your Secret Santa match and gift ideas are in your inbox (look in spam if you do not see it). Gifts are due <b>Dec 25</b>. Budget: <b>$30</b>.</p>
+      <p style="font-size:14px;opacity:.8">Sign-ups are closed. Shhh, no peeking! 🤫</p>
+    </div>
     <div class="roster" id="roster" style="display:none">
       <div class="rt" id="rt"></div>
       <div class="rn" id="rn"></div>
@@ -233,6 +239,7 @@
   // ========================
 
   document.getElementById("info").textContent = INFO;
+  const DRAWN = true; // the draw has been run
 
   // Light garland
   const lights = document.getElementById("lights");
@@ -266,6 +273,13 @@
     document.getElementById("cdGift").textContent = isNaN(g) ? "--" : daysUntil(g);
   }
   renderCountdown();
+  function showDrawn() {
+    ["f", "roster", "info"].forEach(id => { const e = document.getElementById(id); if (e) e.style.display = "none"; });
+    document.getElementById("drawn").style.display = "block";
+    const cds = document.querySelectorAll(".countdown .cd"); if (cds[1]) cds[1].style.display = "none";
+    const tg = document.querySelector(".tag"); if (tg) tg.textContent = "🎁 The draw is done! Check your email. 🎁";
+  }
+  if (DRAWN) showDrawn();
 
   // Ticker
   const phrase = "🎅 HO HO HO! 🎁 SECRET SANTA TIME! 🎄 NO PEEKING! ⛄ NAUGHTY OR NICE? 🦌 ";
@@ -376,6 +390,7 @@
         const rn = document.getElementById("rn"); rn.textContent = "";
         c.names.forEach((n, i) => { const sp = document.createElement("span"); sp.textContent = "🧝 " + n; sp.style.animationDelay = (i * 0.08) + "s"; rn.appendChild(sp); });
       }
+      if (DRAWN) showDrawn();
     }).catch(() => {});
   }
 
